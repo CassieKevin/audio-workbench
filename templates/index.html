@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多轨音频剪辑工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f8cff'/%3E%3Cpath d='M8 12h2v8H8zm5-6h2v20h-2zm5 5h2v10h-2zm5 7h2v4h-2z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span>多轨音频剪辑工作台</span>
+    </div>
+    <input id="project-name" class="project-name" type="text" maxlength="60" spellcheck="false" title="工程名称">
+    <div class="header-actions">
+      <button id="btn-undo" class="btn" title="撤销 (Ctrl/⌘+Z)" disabled>撤销</button>
+      <button id="btn-redo" class="btn" title="重做 (Ctrl/⌘+Shift+Z)" disabled>重做</button>
+      <button id="btn-save" class="btn btn-primary" title="保存工程 (Ctrl/⌘+S)">保存工程</button>
+      <span id="save-status" class="save-status"></span>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <aside class="library panel">
+      <div class="panel-head">
+        <span class="panel-title">素材库</span>
+        <button id="btn-import" class="btn btn-small btn-primary">导入音频</button>
+      </div>
+      <div class="panel-hint">支持 WAV / MP3。拖拽素材到音轨，或双击素材在播放指针处插入。</div>
+      <ul id="asset-list" class="asset-list"></ul>
+      <input type="file" id="file-input" accept=".wav,.mp3,audio/wav,audio/x-wav,audio/mpeg" multiple hidden>
+    </aside>
+
+    <section class="timeline-area">
+      <div class="timeline-toolbar">
+        <span class="toolbar-label">缩放</span>
+        <button id="zoom-out" class="btn btn-icon" title="缩小">−</button>
+        <input id="zoom-slider" type="range" min="0" max="1" step="0.001" value="0.5">
+        <button id="zoom-in" class="btn btn-icon" title="放大">＋</button>
+        <button id="zoom-fit" class="btn btn-small">适配全工程</button>
+        <span class="toolbar-sep"></span>
+        <span class="toolbar-hint">滚轮横向滚动 · Ctrl/⌘+滚轮缩放 · 拖动标尺移动指针</span>
+        <span class="toolbar-spacer"></span>
+        <button id="btn-add-track" class="btn btn-small">＋ 添加音轨</button>
+      </div>
+      <div class="timeline-scroll" id="timeline-scroll">
+        <div class="timeline-inner" id="timeline-inner">
+          <div class="ruler-row" id="ruler-row">
+            <canvas id="ruler"></canvas>
+          </div>
+          <div id="lanes" class="lanes"></div>
+          <div id="snap-line" class="snap-line" hidden></div>
+          <div id="playhead" class="playhead"><div class="playhead-cap"></div></div>
+        </div>
+      </div>
+      <div class="ruler-corner">轨道</div>
+      <div id="load-error" class="load-error" hidden>
+        <div>
+          <p id="load-error-msg">工程加载失败</p>
+          <button class="btn btn-primary" onclick="location.reload()">重新加载</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector panel" id="inspector"></aside>
+  </main>
+
+  <footer class="transport">
+    <div class="transport-btns">
+      <button id="btn-to-start" class="btn btn-icon" title="回到开头">⏮</button>
+      <button id="btn-play" class="btn-play" title="播放 / 暂停 (空格)">▶</button>
+      <button id="btn-stop" class="btn btn-icon" title="停止">⏹</button>
+    </div>
+    <div class="time-display">
+      <span id="time-cur">00:00.0</span><span class="time-sep">/</span><span id="time-total">00:00.0</span>
+    </div>
+    <div class="transport-hint">空格 播放/暂停 · Delete 删除片段 · ⌘D 复制片段 · ←/→ 微移</div>
+  </footer>
+
+  <div id="toast-root" class="toast-root"></div>
+
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
